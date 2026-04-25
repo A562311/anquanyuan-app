@@ -1,0 +1,63 @@
+========================================
+如何上传到GitHub并部署为永久网站
+========================================
+
+步骤1：创建GitHub仓库
+----------------------
+1. 打开浏览器访问 https://github.com/new
+2. 填写仓库名称：anquanyuan-app
+3. 选择 Public（公开）
+4. 点击 Create repository
+
+步骤2：上传代码
+----------------------
+方法A - 网页上传（最简单）：
+1. 在新创建的仓库页面，点击 "uploading an existing file"
+2. 打开文件夹，选中所有文件（Ctrl+A）
+3. 拖拽到网页上传区域
+4. 等待上传完成
+5. 点击 "Commit changes"
+
+方法B - Git命令上传：
+1. 安装Git: https://git-scm.com/download
+2. 打开命令行，进入项目文件夹
+3. 运行以下命令：
+   git init
+   git add .
+   git commit -m "first commit"
+   git branch -M main
+   git remote add origin https://github.com/你的用户名/anquanyuan-app.git
+   git push -u origin main
+
+步骤3：部署到Render（永久免费）
+----------------------
+1. 访问 https://render.com
+2. 点击 "Get Started for Free"
+3. 用GitHub账号登录
+4. 点击 "New +" → "Web Service"
+5. 选择你的 anquanyuan-app 仓库
+6. 填写配置：
+   - Name: anquanyuan-app
+   - Environment: Python 3
+   - Build Command: pip install -r requirements.txt
+   - Start Command: gunicorn api.index:app
+7. 点击 "Create Web Service"
+8. 等待2-3分钟
+
+步骤4：获取链接
+----------------------
+部署完成后，你会看到：
+https://anquanyuan-app.onrender.com
+
+这就是你的永久网站链接！
+
+步骤5：手机使用
+----------------------
+1. 复制链接
+2. 发送到微信/QQ
+3. 手机点击链接即可使用
+4. 可以添加到手机主屏幕
+
+========================================
+完成！现在拥有一个永久在线的刷题网站
+========================================

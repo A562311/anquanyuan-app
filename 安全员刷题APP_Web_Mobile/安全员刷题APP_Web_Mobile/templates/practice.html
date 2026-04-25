@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2196F3">
+    <title>练习模式 - 安全员刷题</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .back-btn {
+            font-size: 24px;
+            text-decoration: none;
+            color: white;
+            padding: 5px;
+        }
+        
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .progress-info {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .question-card {
+            background: white;
+            margin: 15px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .question-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .type-single { background: #e3f2fd; color: #1976d2; }
+        .type-multiple { background: #fff3e0; color: #f57c00; }
+        .type-judge { background: #e8f5e9; color: #388e3c; }
+        
+        .question-text {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option-item:active {
+            background: #f5f5f5;
+        }
+        
+        .option-item.selected {
+            border-color: #2196F3;
+            background: #e3f2fd;
+        }
+        
+        .option-item.correct {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+        
+        .option-item.wrong {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+        
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #666;
+            flex-shrink: 0;
+        }
+        
+        .option-item.selected .option-letter {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .option-item.correct .option-letter {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .option-item.wrong .option-letter {
+            background: #f44336;
+            color: white;
+        }
+        
+        .option-text {
+            flex: 1;
+            font-size: 15px;
+            color: #333;
+        }
+        
+        .explanation-card {
+            background: #fff8e1;
+            margin: 15px;
+            border-radius: 16px;
+            padding: 20px;
+            border-left: 4px solid #ffc107;
+            display: none;
+        }
+        
+        .explanation-card.show {
+            display: block;
+        }
+        
+        .explanation-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #f57c00;
+            margin-bottom: 10px;
+        }
+        
+        .explanation-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #666;
+        }
+        
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .action-btns {
+            display: flex;
+            gap: 10px;
+            margin: 15px;
+        }
+        
+        .icon-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .icon-btn:active {
+            background: #f5f5f5;
+        }
+        
+        .icon-btn.active {
+            background: #e3f2fd;
+            border-color: #2196F3;
+            color: #2196F3;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #2196F3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; color: #666;">加载中...</p>
+    </div>
+
+    <div class="header">
+        <a href="/" class="back-btn">←</a>
+        <span class="header-title" id="modeTitle">顺序练习</span>
+        <span class="progress-info" id="progressInfo">1/100</span>
+    </div>
+
+    <div id="questionContainer">
+        <div class="question-card">
+            <span class="question-type type-single" id="questionType">单选题</span>
+            <div class="question-text" id="questionText">题目加载中...</div>
+            <div class="options-list" id="optionsList"></div>
+        </div>
+
+        <div class="action-btns">
+            <button class="icon-btn" id="favoriteBtn" onclick="toggleFavorite()">
+                <span>⭐</span>
+                <span>收藏</span>
+            </button>
+            <button class="icon-btn" onclick="showExplanation()">
+                <span>💡</span>
+                <span>解析</span>
+            </button>
+        </div>
+
+        <div class="explanation-card" id="explanationCard">
+            <div class="explanation-title">答案解析</div>
+            <div class="explanation-text" id="explanationText"></div>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <button class="btn btn-secondary" onclick="prevQuestion()" id="prevBtn">上一题</button>
+        <button class="btn btn-primary" onclick="submitAnswer()" id="submitBtn">提交答案</button>
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn" style="display:none;">下一题</button>
+    </div>
+
+    <script>
+        let questions = [];
+        let currentIndex = 0;
+        let currentQuestion = null;
+        let selectedAnswer = '';
+        let isAnswered = false;
+        let favorites = new Set();
+        
+        const mode = new URLSearchParams(window.location.search).get('mode') || 'order';
+        const qType = new URLSearchParams(window.location.search).get('type') || 'all';
+        
+        const modeTitles = {
+            'order': '顺序练习',
+            'random': '随机练习'
+        };
+        
+        document.getElementById('modeTitle').textContent = modeTitles[mode] || '练习模式';
+        
+        async function loadQuestions() {
+            try {
+                const response = await fetch(`/api/questions?mode=${mode}&type=${qType}`);
+                questions = await response.json();
+                
+                if (questions.length === 0) {
+                    document.getElementById('questionContainer').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>暂无题目</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                loadFavorites();
+                showQuestion(0);
+            } catch (error) {
+                console.error('加载题目失败:', error);
+                alert('加载题目失败，请刷新重试');
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        async function loadFavorites() {
+            try {
+                const response = await fetch('/api/favorites');
+                const favs = await response.json();
+                favorites = new Set(favs.map(f => f.id));
+                updateFavoriteBtn();
+            } catch (error) {
+                console.error('加载收藏失败:', error);
+            }
+        }
+        
+        function showQuestion(index) {
+            currentIndex = index;
+            currentQuestion = questions[index];
+            isAnswered = false;
+            selectedAnswer = '';
+            
+            document.getElementById('progressInfo').textContent = `${index + 1}/${questions.length}`;
+            
+            // 设置题型标签
+            const typeLabels = {
+                'single': { text: '单选题', class: 'type-single' },
+                'multiple': { text: '多选题', class: 'type-multiple' },
+                'judge': { text: '判断题', class: 'type-judge' }
+            };
+            const typeInfo = typeLabels[currentQuestion.type] || typeLabels.single;
+            const typeEl = document.getElementById('questionType');
+            typeEl.textContent = typeInfo.text;
+            typeEl.className = `question-type ${typeInfo.class}`;
+            
+            document.getElementById('questionText').textContent = currentQuestion.question;
+            
+            // 渲染选项
+            const optionsHtml = currentQuestion.options.map((opt, i) => {
+                const letter = String.fromCharCode(65 + i);
+                return `
+                    <div class="option-item" onclick="selectOption('${letter}')" data-letter="${letter}">
+                        <div class="option-letter">${letter}</div>
+                        <div class="option-text">${opt}</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('optionsList').innerHTML = optionsHtml;
+            
+            // 隐藏解析
+            document.getElementById('explanationCard').classList.remove('show');
+            document.getElementById('explanationText').textContent = currentQuestion.explanation || '暂无解析';
+            
+            // 更新按钮状态
+            document.getElementById('submitBtn').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            document.getElementById('prevBtn').disabled = index === 0;
+            
+            updateFavoriteBtn();
+        }
+        
+        function selectOption(letter) {
+            if (isAnswered) return;
+            
+            selectedAnswer = letter;
+            document.querySelectorAll('.option-item').forEach(item => {
+                item.classList.remove('selected');
+                if (item.dataset.letter === letter) {
+                    item.classList.add('selected');
+                }
+            });
+        }
+        
+        async function submitAnswer() {
+            if (!selectedAnswer) {
+                alert('请先选择答案');
+                return;
+            }
+            
+            isAnswered = true;
+            
+            try {
+                const response = await fetch('/api/submit_answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question_id: currentQuestion.id,
+                        answer: selectedAnswer,
+                        practice_type: mode
+                    })
+                });
+                
+                const result = await response.json();
+                
+                // 显示正确/错误状态
+                document.querySelectorAll('.option-item').forEach(item => {
+                    const letter = item.dataset.letter;
+                    if (letter === result.correct_answer) {
+                        item.classList.add('correct');
+                    } else if (letter === selectedAnswer && letter !== result.correct_answer) {
+                        item.classList.add('wrong');
+                    }
+                });
+                
+                // 显示解析
+                document.getElementById('explanationText').textContent = result.explanation || '暂无解析';
+                document.getElementById('explanationCard').classList.add('show');
+                
+                // 切换按钮
+                document.getElementById('submitBtn').style.display = 'none';
+                document.getElementById('nextBtn').style.display = 'block';
+                
+            } catch (error) {
+                console.error('提交答案失败:', error);
+                alert('提交失败，请重试');
+            }
+        }
+        
+        function nextQuestion() {
+            if (currentIndex < questions.length - 1) {
+                showQuestion(currentIndex + 1);
+            } else {
+                alert('已完成所有题目！');
+            }
+        }
+        
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                showQuestion(currentIndex - 1);
+            }
+        }
+        
+        function showExplanation() {
+            document.getElementById('explanationCard').classList.toggle('show');
+        }
+        
+        async function toggleFavorite() {
+            const isFav = favorites.has(currentQuestion.id);
+            
+            try {
+                const response = await fetch('/api/favorites', {
+                    method: isFav ? 'DELETE' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question_id: currentQuestion.id })
+                });
+                
+                if (response.ok) {
+                    if (isFav) {
+                        favorites.delete(currentQuestion.id);
+                    } else {
+                        favorites.add(currentQuestion.id);
+                    }
+                    updateFavoriteBtn();
+                }
+            } catch (error) {
+                console.error('收藏操作失败:', error);
+            }
+        }
+        
+        function updateFavoriteBtn() {
+            const btn = document.getElementById('favoriteBtn');
+            const isFav = favorites.has(currentQuestion?.id);
+            btn.classList.toggle('active', isFav);
+            btn.innerHTML = `<span>${isFav ? '⭐' : '☆'}</span><span>${isFav ? '已收藏' : '收藏'}</span>`;
+        }
+        
+        // 加载题目
+        loadQuestions();
+    </script>
+</body>
+</html>

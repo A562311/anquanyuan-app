@@ -1,0 +1,22 @@
+{
+  "name": "安全员刷题",
+  "short_name": "安全员刷题",
+  "description": "山东省建筑施工企业安全生产管理人员C证考试刷题APP",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2196F3",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
