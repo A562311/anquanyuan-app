@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2196F3">
+    <title>安全员刷题 - 山东省C证考试</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/static/icon-192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        
+        .header {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .stats-card {
+            background: white;
+            margin: 15px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            text-align: center;
+        }
+        
+        .stat-item {
+            padding: 10px;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            padding: 15px;
+        }
+        
+        .menu-item {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 15px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .menu-item:active {
+            transform: scale(0.95);
+        }
+        
+        .menu-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        
+        .menu-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .menu-desc {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .progress-section {
+            background: white;
+            margin: 15px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .type-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .type-item {
+            text-align: center;
+        }
+        
+        .type-count {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2196F3;
+        }
+        
+        .type-name {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e0e0e0;
+            border-top-color: #2196F3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="header">
+        <h1>安全员刷题</h1>
+        <p>山东省建筑施工企业安全生产管理人员C证</p>
+    </div>
+
+    <div class="stats-card">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value" id="totalQuestions">0</div>
+                <div class="stat-label">总题数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="answeredCount">0</div>
+                <div class="stat-label">已练习</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracyRate">0%</div>
+                <div class="stat-label">正确率</div>
+            </div>
+        </div>
+        
+        <div class="type-stats">
+            <div class="type-item">
+                <div class="type-count" id="singleCount">0</div>
+                <div class="type-name">单选题</div>
+            </div>
+            <div class="type-item">
+                <div class="type-count" id="multipleCount">0</div>
+                <div class="type-name">多选题</div>
+            </div>
+            <div class="type-item">
+                <div class="type-count" id="judgeCount">0</div>
+                <div class="type-name">判断题</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="menu-grid">
+        <a href="/practice?mode=order&type=all" class="menu-item">
+            <div class="menu-icon">📚</div>
+            <div class="menu-title">顺序练习</div>
+            <div class="menu-desc">按顺序学习所有题目</div>
+        </a>
+        
+        <a href="/practice?mode=random&type=all" class="menu-item">
+            <div class="menu-icon">🎲</div>
+            <div class="menu-title">随机练习</div>
+            <div class="menu-desc">随机抽取题目练习</div>
+        </a>
+        
+        <a href="/exam" class="menu-item">
+            <div class="menu-icon">📝</div>
+            <div class="menu-title">模拟考试</div>
+            <div class="menu-desc">模拟真实考试环境</div>
+        </a>
+        
+        <a href="/wrong" class="menu-item">
+            <div class="menu-icon">❌</div>
+            <div class="menu-title">错题本</div>
+            <div class="menu-desc" id="wrongDesc">查看错题</div>
+        </a>
+        
+        <a href="/favorite" class="menu-item">
+            <div class="menu-icon">⭐</div>
+            <div class="menu-title">收藏夹</div>
+            <div class="menu-desc" id="favDesc">查看收藏</div>
+        </a>
+        
+        <a href="/practice?mode=order&type=single" class="menu-item">
+            <div class="menu-icon">📖</div>
+            <div class="menu-title">单选题</div>
+            <div class="menu-desc">专项练习单选题</div>
+        </a>
+        
+        <a href="/practice?mode=order&type=multiple" class="menu-item">
+            <div class="menu-icon">📋</div>
+            <div class="menu-title">多选题</div>
+            <div class="menu-desc">专项练习多选题</div>
+        </a>
+        
+        <a href="/practice?mode=order&type=judge" class="menu-item">
+            <div class="menu-icon">✅</div>
+            <div class="menu-title">判断题</div>
+            <div class="menu-desc">专项练习判断题</div>
+        </a>
+    </div>
+
+    <script>
+        // 加载统计数据
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('totalQuestions').textContent = data.total;
+                document.getElementById('answeredCount').textContent = data.answered;
+                document.getElementById('accuracyRate').textContent = data.accuracy + '%';
+                
+                document.getElementById('singleCount').textContent = data.type_counts.single || 0;
+                document.getElementById('multipleCount').textContent = data.type_counts.multiple || 0;
+                document.getElementById('judgeCount').textContent = data.type_counts.judge || 0;
+                
+                document.getElementById('wrongDesc').textContent = `共${data.wrong_count}道错题`;
+                document.getElementById('favDesc').textContent = `共${data.fav_count}道收藏`;
+            } catch (error) {
+                console.error('加载统计数据失败:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // 注册Service Worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker registered'))
+                .catch(err => console.log('Service Worker registration failed'));
+        }
+        
+        // 页面加载完成后加载数据
+        document.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+</html>
